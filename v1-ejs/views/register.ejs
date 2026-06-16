@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Hostel Grievance Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-light">
+    <div class="container">
+        <div class="row justify-content-center mt-5">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-body">
+                        <h3 class="card-title text-center mb-4">📝 Student Registration</h3>
+                        
+                        <% if (error) { %>
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <%= error %>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        <% } %>
+                        
+                        <% if (success) { %>
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                <%= success %>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        <% } %>
+                        
+                        <form action="/register" method="POST" onsubmit="return validateRegistrationForm()">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="username" name="username" required 
+                                       minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+"
+                                       title="3-20 characters: letters, numbers, underscore only">
+                                <small class="form-text text-muted">3-20 characters (letters, numbers, underscore)</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="email" name="email" required
+                                       placeholder="example@hostel.com">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="student_id" class="form-label">Student ID <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="student_id" name="student_id" 
+                                       placeholder="e.g., STU_101, 2024001" required
+                                       pattern="[A-Za-z0-9_-]+" minlength="3" maxlength="15"
+                                       title="3-15 characters: letters, numbers, underscore, hyphen">
+                                <small class="form-text text-muted">Your unique student identification number</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control" id="password" name="password" minlength="6" required>
+                                <small class="text-muted">Minimum 6 characters</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="confirm_password" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary w-100">Register</button>
+                        </form>
+                        
+                        <div class="text-center mt-3">
+                            <p>Already have an account? <a href="/">Login here</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function validateRegistrationForm() {
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const studentId = document.getElementById('student_id').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            
+            // Validate username
+            if (username.length < 3 || username.length > 20) {
+                alert('❌ Username must be 3-20 characters long!');
+                return false;
+            }
+            
+            const usernamePattern = /^[A-Za-z0-9_]+$/;
+            if (!usernamePattern.test(username)) {
+                alert('❌ Please type username correctly!\n\nUse only letters, numbers, and underscore.');
+                return false;
+            }
+            
+            // Validate email
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(email)) {
+                alert('❌ Please enter a valid email address!');
+                return false;
+            }
+            
+            // Validate student ID
+            if (studentId.length < 3 || studentId.length > 15) {
+                alert('❌ Student ID must be 3-15 characters long!');
+                return false;
+            }
+            
+            const studentIdPattern = /^[A-Za-z0-9_-]+$/;
+            if (!studentIdPattern.test(studentId)) {
+                alert('❌ Please type Student ID correctly!\n\nUse only letters, numbers, underscore, and hyphen.');
+                return false;
+            }
+            
+            // Validate password
+            if (password.length < 6) {
+                alert('❌ Password must be at least 6 characters long!');
+                return false;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('❌ Passwords do not match!\n\nPlease make sure both passwords are the same.');
+                return false;
+            }
+            
+            return true;
+        }
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

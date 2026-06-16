@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Grievance Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-danger">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1"> Hostel Grievance Portal - Admin</span>
+            <a href="/logout" class="btn btn-light btn-sm">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <% if (error) { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong>Error!</strong> <%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% } %>
+        <% if (success) { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <strong>Success!</strong> <%= success %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% } %>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Welcome, <%= user.username %>!</h5>
+                <p class="card-text text-muted">Manage and resolve student complaints</p>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-dark">
+                    <div class="card-body text-center">
+                        <h3 class="card-title"><%= stats.total %></h3>
+                        <p class="card-text">Total Complaints</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body text-center">
+                        <h3 class="card-title"><%= stats.pending %></h3>
+                        <p class="card-text">Pending</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body text-center">
+                        <h3 class="card-title"><%= stats.inProgress %></h3>
+                        <p class="card-text">In Progress</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body text-center">
+                        <h3 class="card-title"><%= stats.resolved %></h3>
+                        <p class="card-text">Resolved</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <strong>All Complaints</strong>
+            </div>
+            <div class="card-body">
+                <!-- Search and Filter -->
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <input type="text" id="searchInput" class="form-control" placeholder="🔍 Search by room, student ID, or description...">
+                    </div>
+                    <div class="col-md-3">
+                        <select id="statusFilter" class="form-select">
+                            <option value="">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select id="categoryFilter" class="form-select">
+                            <option value="">All Categories</option>
+                            <option value="Electrical">Electrical</option>
+                            <option value="Plumbing">Plumbing</option>
+                            <option value="WiFi">WiFi</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button onclick="resetFilters()" class="btn btn-secondary w-100">Reset</button>
+                    </div>
+                </div>
+                
+                <% if (complaints.length === 0) { %>
+                    <div class="alert alert-info">
+                        No complaints in the system yet.
+                    </div>
+                <% } else { %>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Room</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th>Image</th>
+                                    <th>Status</th>
+                                    <th>Submitted</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="complaintsTable">
+                                <% complaints.forEach(complaint => { %>
+                                    <tr data-status="<%= complaint.status %>" data-category="<%= complaint.category %>" data-search="<%= complaint.student_id %> <%= complaint.room_number %> <%= complaint.description.toLowerCase() %>">
+                                        <td><%= complaint.student_id %></td>
+                                        <td><%= complaint.room_number %></td>
+                                        <td><span class="badge bg-secondary"><%= complaint.category %></span></td>
+                                        <td><%= complaint.description.substring(0, 60) %><%= complaint.description.length > 60 ? '...' : '' %></td>
+                                        <td>
+                                            <% if (complaint.image) { %>
+                                                <a href="<%= complaint.image %>" target="_blank">
+                                                    <img src="<%= complaint.image %>" alt="Issue" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; cursor: pointer;" title="Click to view full size">
+                                                </a>
+                                            <% } else { %>
+                                                <small class="text-muted">None</small>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (complaint.status === 'Pending') { %>
+                                                <span class="badge bg-warning text-dark">Pending</span>
+                                            <% } else if (complaint.status === 'In Progress') { %>
+                                                <span class="badge bg-primary">In Progress</span>
+                                            <% } else { %>
+                                                <span class="badge bg-success">Resolved</span>
+                                            <% } %>
+                                        </td>
+                                        <td><small><%= new Date(complaint.createdAt).toLocaleString() %></small></td>
+                                        <td>
+                                            <a href="/complaint/<%= complaint._id %>" class="btn btn-info btn-sm" title="View Details & Comments">
+                                                👁️ View
+                                            </a>
+                                            <form action="/update-status" method="POST" style="display: inline; margin-left: 5px;">
+                                                <input type="hidden" name="complaint_id" value="<%= complaint._id %>">
+                                                <select name="status" class="form-select form-select-sm" style="width: auto; display: inline;" onchange="this.form.submit()">
+                                                    <option value="">Update...</option>
+                                                    <option value="Pending">Pending</option>
+                                                    <option value="In Progress">In Progress</option>
+                                                    <option value="Resolved">Resolved</option>
+                                                </select>
+                                            </form>
+                                            <form action="/admin-delete-complaint" method="POST" style="display: inline; margin-left: 5px;" 
+                                                  onsubmit="return confirm('Permanently delete this complaint?');">
+                                                <input type="hidden" name="complaint_id" value="<%= complaint._id %>">
+                                                <button type="submit" class="btn btn-danger btn-sm" title="Delete Complaint">
+                                                     Delete
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </div>
+            <div class="card-footer text-muted">
+                <span id="resultCount"></span>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center text-muted py-3 mt-4">
+        <small>&copy; 2026 Hostel Grievance Portal | Built with Node.js & MongoDB</small>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Search and Filter functionality
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const table = document.getElementById('complaintsTable');
+        const resultCount = document.getElementById('resultCount');
+        
+        function filterTable() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const statusValue = statusFilter.value;
+            const categoryValue = categoryFilter.value;
+            const rows = table.getElementsByTagName('tr');
+            let visibleCount = 0;
+            
+            for (let row of rows) {
+                const searchData = row.getAttribute('data-search') || '';
+                const statusData = row.getAttribute('data-status') || '';
+                const categoryData = row.getAttribute('data-category') || '';
+                
+                const matchesSearch = searchData.includes(searchTerm);
+                const matchesStatus = !statusValue || statusData === statusValue;
+                const matchesCategory = !categoryValue || categoryData === categoryValue;
+                
+                if (matchesSearch && matchesStatus && matchesCategory) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            }
+            
+            resultCount.textContent = `Showing ${visibleCount} of ${rows.length} complaint(s)`;
+        }
+        
+        function resetFilters() {
+            searchInput.value = '';
+            statusFilter.value = '';
+            categoryFilter.value = '';
+            filterTable();
+        }
+        
+        searchInput.addEventListener('keyup', filterTable);
+        statusFilter.addEventListener('change', filterTable);
+        categoryFilter.addEventListener('change', filterTable);
+        
+        // Initialize count on load
+        filterTable();
+    </script>
+</body>
+</html>

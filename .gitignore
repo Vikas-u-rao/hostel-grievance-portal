@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+v1-ejs/node_modules/
+
+# Environment variables
+.env
+
+# Uploads
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Build output
+frontend/dist/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
+
+# Documents
+*.docx
+report.md
